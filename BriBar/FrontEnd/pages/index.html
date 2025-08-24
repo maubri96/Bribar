@@ -1,0 +1,186 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Principal</title>
+
+    <link rel="stylesheet" href="../css/estilo.css">
+    <link href='https://cdn.boxicons.com/fonts/brands/boxicons-brands.min.css' rel='stylesheet'>
+    <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+</head>
+
+<body>
+    <header class="header">
+        <div class="header-logo">
+            <h1>BriBar</h1>
+            <h2>Cerveceria</h2>
+        </div>
+         <nav class="navbar">
+            <a href="../pages/factura.html">Factura</a>
+            <a href="">Inventario</a>
+            <a href="">Credito</a>
+            <a href="">Configuraciones</a>
+        </nav>
+    </header>
+    
+    <section class="create-user">
+        <h2>Clientes y Cervezas</h2>
+        <div class="container">
+                 
+            <div class="UserForm">
+                <h2>Datos del cliente</h2>
+                <label for="nombre">Nombre</label>
+                <input type="text" class="box-usuario" id="usuario" placeholder="Ingrese Nombre">
+
+                <label for="celular">Celular</label>
+                <input type="tel" name="box-numero" id="numero" placeholder="Ingrese numero celular">
+                
+                <label for="fecha">Fecha</label>
+                <input type="date" name="fecha" id="fecha">
+            </div>
+
+            <div class="ProductForm">
+                <h2>Datos Cervezas</h2>
+                <label for="cerveza">Producto</label>
+                <select id="producto" name="producto">
+                    <option value="0">Seleccione un producto</option>
+                    <option value="1">Imperial Lata</option>
+                    <option value="2">Salva Vida Lata</option>
+                    <option value="3">Toña Lata</option>
+                    <option value="4">Miller Light Lata</option>
+                    <option value="5">Corona Botella</option>
+                    <option value="6">Ultra Lata</option>
+                    <option value="7">Ultra Botella</option>
+                    <option value="8">Coca Cola 2lts</option>
+                    <option value="9">Strike 2Clic pq</option>
+                    <option value="10">Strike Rojo Gr</option>
+                </select>
+
+                <label for="cantidad">Cantidad</label>
+                <input type="number" name="cantidad" id="cantidad" class="cantidad" placeholder="Cantidad unitario/six">
+
+                <label for="precio">Precio</label>
+                <input type="number" name="precio" id="precio" class="precio" placeholder="Precio">
+
+                <label for="totalVenta">Total venta</label>
+                <input type="number" name="totalVenta" id="totalVenta" class="totalVenta" placeholder="Total ventas">
+
+                <label for="tipoPago">Credito o Efectivo</label>
+                <select id="pago" name="pago" required>
+                    <option value="">Seleccione una opción</option>
+                    <option value="1">Crédito</option>
+                    <option value="2">Efectivo</option>
+                </select>
+            </div>
+
+        </div>
+    </section>
+
+    <section>
+        <div class="btnCRUD">
+            <button id="agregarVentaBtn" type="button">Agregar Venta</button>
+        </div>
+    </section>
+
+    <!-- Tabla de ventas -->
+    <div class="TablaUsuarios">
+        <h2 style="color:black; margin:2rem;">Listado de Ventas</h2>
+        <table id="tablaVentas" class="display">
+            <thead>
+                <tr>
+                    <th>ID Cliente</th>
+                    <th>Cliente</th>
+                    <th>Celular</th>
+                    <th>Fecha</th>
+                    <th>Producto</th>
+                    <th>Cantidad</th>
+                    <th>Precio</th>
+                    <th>Total</th>
+                    <th>Pago</th>
+                </tr>
+            </thead>
+        </table>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <!-- DataTables JS -->
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+    <script>
+        $(document).ready(function () {
+            var tabla = $('#tablaVentas').DataTable({
+                "pageLength": 5,
+                "language": {
+                    "url": "//cdn.datatables.net/plug-ins/1.13.6/i18n/es-ES.json"
+                }
+            });
+
+            var clientes = {};
+            var idCounter = 1;
+
+
+            $('#cantidad, #precio').on('input', function() {
+                var cantidad = Number($('#cantidad').val());
+                var precio = Number($('#precio').val());
+                if(cantidad && precio){
+                    $('#totalVenta').val(cantidad * precio);
+                } else {
+                    $('#totalVenta').val('');
+                }
+            });
+
+            $('#agregarVentaBtn').click(function() {
+                var cliente = $('#usuario').val();
+                var celular = $('#numero').val();
+                var fecha = $('#fecha').val();
+                var producto = $('#producto option:selected').text();
+                var cantidad = $('#cantidad').val();
+                var precio = $('#precio').val();
+                var total = $('#totalVenta').val();
+                var pago = $('#pago option:selected').text();
+
+             
+                if(!cliente || !celular || !fecha || producto === "Seleccione un producto" || !cantidad || !precio || !total || pago === "Seleccione una opción"){
+                    alert("Por favor, completa todos los campos.");
+                    return;
+                }
+
+                
+                var uniqueID;
+                if(clientes[celular]){
+                    uniqueID = clientes[celular]; 
+                } else {
+                    uniqueID = "CLI-" + idCounter; 
+                    clientes[celular] = uniqueID; 
+                    idCounter++;
+                }
+
+            
+                tabla.row.add([
+                    uniqueID,
+                    cliente,
+                    celular,
+                    fecha,
+                    producto,
+                    cantidad,
+                    precio,
+                    total,
+                    pago
+                ]).draw(false);
+
+                // Limpiar campos
+                $('#usuario').val('');
+                $('#numero').val('');
+                $('#fecha').val('');
+                $('#producto').val('0');
+                $('#cantidad').val('');
+                $('#precio').val('');
+                $('#totalVenta').val('');
+                $('#pago').val('');
+            });
+        });
+    </script>
+</body>
+</html>
